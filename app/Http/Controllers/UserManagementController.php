@@ -175,25 +175,17 @@ class UserManagementController extends Controller
                 ->withInput();
         }
 
-        // Memperbarui identitas pengguna.
         $user->name = $validated['name'];
-
-        // Kolom user merupakan kolom utama untuk login.
         $user->user = $validated['username'];
-
-        // Kolom username tetap disinkronkan.
         $user->username = $validated['username'];
 
-        // Informasi karyawan yang hanya dapat diubah Admin.
         $user->nik = $validated['nik'] ?? null;
         $user->no_telepon = $validated['no_telepon'] ?? null;
         $user->jabatan = $validated['jabatan'] ?? null;
         $user->divisi = $validated['divisi'] ?? null;
 
-        // Memperbarui hak akses.
         $user->role = $validated['role'];
 
-        // Password hanya berubah jika Admin mengisinya.
         if (!empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);
         }
@@ -202,5 +194,33 @@ class UserManagementController extends Controller
 
         return redirect()->route('users.index')
             ->with('success', 'Data pengguna berhasil diperbarui.');
+    }
+
+    /**
+     * Menghapus pengguna.
+     */
+    public function destroy(Request $request, User $user)
+    {
+        $this->authorizeAdmin($request);
+
+        // Admin tidak boleh menghapus akunnya sendiri.
+        if ($user->id === (int) $request->session()->get('user_id')) {
+            return redirect()->route('users.index')
+                ->with('error', 'Anda tidak dapat menghapus akun sendiri.');
+        }
+
+        // Mencegah penghapusan satu-satunya Admin.
+        if (
+            strtolower($user->role ?? '') === 'admin'
+            && User::where('role', 'admin')->count() <= 1
+        ) {
+            return redirect()->route('users.index')
+                ->with('error', 'Akun Admin terakhir tidak dapat dihapus.');
+        }
+
+        $user->delete();
+
+        return redirect()->route('users.index')
+            ->with('success', 'Pengguna berhasil dihapus.');
     }
 }

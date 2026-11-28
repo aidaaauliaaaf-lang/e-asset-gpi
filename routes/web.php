@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\AssetController;
@@ -42,18 +41,13 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('role:admin,pimpinan,karyawan')->group(function () {
 
-    // LOGOUT
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
 
-    // DASHBOARD
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // ==================================================
     // PROFIL PENGGUNA
-    // ADMIN, PIMPINAN, KARYAWAN
-    // ==================================================
 
     Route::get('/profile', [ProfileController::class, 'show'])
         ->name('profile.show');
@@ -80,7 +74,6 @@ Route::middleware('role:admin')->group(function () {
 });
 
 // MELIHAT DATA ASET DAN DETAIL ASET
-// ADMIN, PIMPINAN, KARYAWAN
 
 Route::middleware('role:admin,pimpinan,karyawan')->group(function () {
 
@@ -115,7 +108,6 @@ Route::middleware('role:admin')->group(function () {
 
 // ==================================================
 // SCAN QR CODE
-// ADMIN DAN KARYAWAN
 // ==================================================
 
 Route::middleware('role:admin,karyawan')->group(function () {
@@ -130,7 +122,6 @@ Route::middleware('role:admin,karyawan')->group(function () {
 
 // ==================================================
 // MUTASI ASET
-// MELIHAT DATA: ADMIN DAN PIMPINAN
 // ==================================================
 
 Route::middleware('role:admin,pimpinan')->group(function () {
@@ -154,7 +145,6 @@ Route::middleware('role:admin')->group(function () {
 
 // ==================================================
 // MAINTENANCE ASET
-// MELIHAT RIWAYAT: ADMIN, PIMPINAN, KARYAWAN
 // ==================================================
 
 Route::middleware('role:admin,pimpinan,karyawan')->group(function () {
@@ -164,7 +154,7 @@ Route::middleware('role:admin,pimpinan,karyawan')->group(function () {
 
 });
 
-// INPUT MAINTENANCE - ADMIN DAN KARYAWAN
+// INPUT MAINTENANCE
 
 Route::middleware('role:admin,karyawan')->group(function () {
 
@@ -178,7 +168,6 @@ Route::middleware('role:admin,karyawan')->group(function () {
 
 // ==================================================
 // LAPORAN E-ASSET
-// ADMIN DAN PIMPINAN
 // ==================================================
 
 Route::middleware('role:admin,pimpinan')->group(function () {
@@ -216,5 +205,9 @@ Route::middleware('role:admin')->group(function () {
 
     Route::put('/users/{user}', [UserManagementController::class, 'update'])
         ->name('users.update');
+
+    // HAPUS PENGGUNA
+    Route::delete('/users/{user}', [UserManagementController::class, 'destroy'])
+        ->name('users.destroy');
 
 });

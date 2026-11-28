@@ -47,7 +47,6 @@
             box-shadow: 5px 0 25px rgba(32, 37, 43, .08);
         }
 
-        /* BRAND GPI */
         .brand {
             padding: 20px 15px;
             border-bottom: 1px solid rgba(255,255,255,.12);
@@ -173,6 +172,8 @@
         .main-area {
             min-height: 100vh;
             margin-left: 255px;
+            display: flex;
+            flex-direction: column;
         }
 
         .topbar {
@@ -221,6 +222,7 @@
 
         .content {
             padding: 30px;
+            flex: 1;
         }
 
         .content > .container,
@@ -285,6 +287,16 @@
             border-color: #B7E4C7;
             background: #E9F7EF;
             color: #187443;
+        }
+
+        /* FOOTER COPYRIGHT */
+        .app-footer {
+            padding: 16px 25px;
+            text-align: center;
+            background: #FFFFFF;
+            border-top: 1px solid var(--gpi-border);
+            color: var(--gpi-muted);
+            font-size: 12px;
         }
 
         /* RESPONSIVE */
@@ -358,6 +370,11 @@
             .content {
                 padding: 15px;
             }
+
+            .app-footer {
+                padding: 13px 8px;
+                font-size: 10px;
+            }
         }
 
         /* PRINT */
@@ -365,7 +382,8 @@
             .sidebar,
             .topbar,
             .sidebar-divider,
-            .logout-button {
+            .logout-button,
+            .app-footer {
                 display: none !important;
             }
 
@@ -400,9 +418,7 @@
 {{-- SIDEBAR --}}
 <aside class="sidebar">
 
-    {{-- BRAND LOGO GPI --}}
     <div class="brand">
-
         <div class="brand-header">
 
             <div class="brand-logo">
@@ -424,7 +440,6 @@
             <i class="bi bi-shield-check me-1"></i>
             {{ ucfirst($role ?? 'Tidak diketahui') }}
         </span>
-
     </div>
 
     <nav class="nav-area">
@@ -465,22 +480,22 @@
 
         @endif
 
-{{-- PROFIL --}}
-<a class="menu-link {{ str_starts_with($currentRoute, 'profile.') ? 'active' : '' }}"
-   href="{{ route('profile.show') }}">
-    <i class="bi bi-person-circle"></i>
-    <span class="menu-text">
-        @if($isAdmin)
-            Profil Admin
-        @elseif($isPimpinan)
-            Profil Pimpinan
-        @else
-            Profil Karyawan
-        @endif
-    </span>
-</a>
+        {{-- PROFIL --}}
+        <a class="menu-link {{ str_starts_with($currentRoute, 'profile.') ? 'active' : '' }}"
+           href="{{ route('profile.show') }}">
+            <i class="bi bi-person-circle"></i>
+            <span class="menu-text">
+                @if($isAdmin)
+                    Profil Admin
+                @elseif($isPimpinan)
+                    Profil Pimpinan
+                @else
+                    Profil Karyawan
+                @endif
+            </span>
+        </a>
 
-        {{-- MUTASI ASET DAN PEMELIHARAAN KHUSUS ADMIN --}}
+        {{-- MUTASI DAN PEMELIHARAAN --}}
         @if($isAdmin)
 
             <a class="menu-link {{ str_starts_with($currentRoute, 'mutations.') ? 'active' : '' }}"
@@ -589,6 +604,12 @@
         @yield('content')
 
     </main>
+
+    {{-- COPYRIGHT --}}
+    <footer class="app-footer">
+        KP 041033/IA/2026/39463 SI UNPAM © 2026
+    </footer>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

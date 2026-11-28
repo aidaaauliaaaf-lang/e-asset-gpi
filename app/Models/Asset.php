@@ -22,6 +22,7 @@ class Asset extends Model
         'keterangan',
         'qr_code',
         'foto',
+        'jenis_aset',
     ];
 
     protected function casts(): array
