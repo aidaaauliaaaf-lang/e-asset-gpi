@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -8,6 +7,7 @@
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
           rel="stylesheet">
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
           rel="stylesheet">
 
@@ -223,6 +223,7 @@
         .content {
             padding: 30px;
             flex: 1;
+            min-width: 0;
         }
 
         .content > .container,
@@ -287,6 +288,36 @@
             border-color: #B7E4C7;
             background: #E9F7EF;
             color: #187443;
+        }
+
+        /* PERBAIKAN PAGINATION DAN SVG */
+        .asset-pagination svg,
+        .pagination svg {
+            width: 16px !important;
+            height: 16px !important;
+            max-width: 16px !important;
+            max-height: 16px !important;
+            display: inline-block !important;
+            vertical-align: middle;
+        }
+
+        .asset-pagination .pagination {
+            margin-bottom: 0;
+            flex-wrap: wrap;
+        }
+
+        .asset-pagination .page-link {
+            color: var(--gpi-dark);
+        }
+
+        .asset-pagination .page-item.active .page-link {
+            background-color: var(--gpi-red);
+            border-color: var(--gpi-red);
+            color: #FFFFFF;
+        }
+
+        .asset-pagination .page-link:hover {
+            color: var(--gpi-red);
         }
 
         /* FOOTER COPYRIGHT */

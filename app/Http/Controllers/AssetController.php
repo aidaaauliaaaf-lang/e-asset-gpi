@@ -6,13 +6,11 @@ use App\Models\Asset;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\DB;
 
 class AssetController extends Controller
 {
     /**
      * Daftar kategori aset.
-     * Tambahkan kategori lain di sini jika diperlukan.
      */
     private const KATEGORI_ASET = [
         'Perangkat IT & Elektronik',
@@ -49,50 +47,13 @@ class AssetController extends Controller
     }
 
     /**
-     * Menampilkan form tambah aset.
+     * Form tambah aset.
      */
     public function create()
     {
         return view('assets.create', [
             'kategoriAset' => self::KATEGORI_ASET,
         ]);
-    }
-
-    /**
-     * Membuat kode aset otomatis.
-     */
-    private function generateKodeAset($jenisAset)
-    {
-        $prefix = $jenisAset === 'bergerak'
-            ? 'GPI-BRG'
-            : 'GPI-TBG';
-
-        $kodeTerakhir = Asset::where(
-            'kode_aset',
-            'like',
-            $prefix . '-%'
-        )->pluck('kode_aset');
-
-        $nomorTerbesar = 0;
-
-        foreach ($kodeTerakhir as $kode) {
-            $bagian = explode('-', $kode);
-            $nomor = (int) end($bagian);
-
-            if ($nomor > $nomorTerbesar) {
-                $nomorTerbesar = $nomor;
-            }
-        }
-
-        do {
-            $nomorTerbesar++;
-
-            $kodeBaru = $prefix . '-' .
-                str_pad($nomorTerbesar, 3, '0', STR_PAD_LEFT);
-
-        } while (Asset::where('kode_aset', $kodeBaru)->exists());
-
-        return $kodeBaru;
     }
 
     /**
@@ -104,6 +65,13 @@ class AssetController extends Controller
             'jenis_aset' => [
                 'required',
                 Rule::in(['bergerak', 'tidak_bergerak']),
+            ],
+
+            'kode_aset' => [
+                'required',
+                'string',
+                'max:255',
+                'unique:assets,kode_aset',
             ],
 
             'nama_aset' => 'required|string|max:255',
@@ -120,7 +88,11 @@ class AssetController extends Controller
 
             'kondisi' => [
                 'required',
-                Rule::in(['Baik', 'Rusak Ringan', 'Rusak Berat']),
+                Rule::in([
+                    'Baik',
+                    'Rusak Ringan',
+                    'Rusak Berat',
+                ]),
             ],
 
             'status' => [
@@ -129,27 +101,20 @@ class AssetController extends Controller
             ],
 
             'keterangan' => 'nullable|string',
+
             'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
+        // QR Code mengikuti kode aset yang diinput Admin.
+        $validated['qr_code'] = $validated['kode_aset'];
+
+        // Upload foto aset.
         if ($request->hasFile('foto')) {
             $validated['foto'] = $request->file('foto')
                 ->store('assets', 'public');
         }
 
-        DB::transaction(function () use (&$validated) {
-
-            $kodeAset = $this->generateKodeAset(
-                $validated['jenis_aset']
-            );
-
-            $validated['kode_aset'] = $kodeAset;
-
-            // QR Code menggunakan kode aset.
-            $validated['qr_code'] = $kodeAset;
-
-            Asset::create($validated);
-        });
+        Asset::create($validated);
 
         return redirect()->route('assets.index')
             ->with(
@@ -168,7 +133,7 @@ class AssetController extends Controller
     }
 
     /**
-     * Menampilkan form edit aset.
+     * Form edit aset.
      */
     public function edit(Asset $asset)
     {
@@ -184,11 +149,17 @@ class AssetController extends Controller
     public function update(Request $request, Asset $asset)
     {
         $validated = $request->validate([
+            'jenis_aset' => [
+                'required',
+                Rule::in(['bergerak', 'tidak_bergerak']),
+            ],
+
             'kode_aset' => [
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('assets', 'kode_aset')->ignore($asset->id),
+                Rule::unique('assets', 'kode_aset')
+                    ->ignore($asset->id),
             ],
 
             'nama_aset' => 'required|string|max:255',
@@ -205,7 +176,11 @@ class AssetController extends Controller
 
             'kondisi' => [
                 'required',
-                Rule::in(['Baik', 'Rusak Ringan', 'Rusak Berat']),
+                Rule::in([
+                    'Baik',
+                    'Rusak Ringan',
+                    'Rusak Berat',
+                ]),
             ],
 
             'status' => [
@@ -214,12 +189,14 @@ class AssetController extends Controller
             ],
 
             'keterangan' => 'nullable|string',
+
             'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
         ]);
 
-        // QR Code disesuaikan dengan kode aset.
+        // QR Code mengikuti kode aset terbaru.
         $validated['qr_code'] = $validated['kode_aset'];
 
+        // Mengganti foto jika ada foto baru.
         if ($request->hasFile('foto')) {
 
             if ($asset->foto) {

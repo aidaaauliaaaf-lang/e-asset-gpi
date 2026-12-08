@@ -12,7 +12,6 @@
         </p>
     </div>
 
-    {{-- TOMBOL TAMBAH HANYA UNTUK ADMIN --}}
     @if(strtolower(session('user_role', '')) === 'admin')
         <a href="{{ route('assets.create') }}" class="btn btn-dark">
             + Tambah Aset
@@ -38,6 +37,17 @@
     </div>
 @endif
 
+{{-- VALIDASI ERROR --}}
+@if($errors->any())
+    <div class="alert alert-danger">
+        <ul class="mb-0">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 {{-- PENCARIAN --}}
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-body">
@@ -55,7 +65,7 @@
 
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-secondary w-100">
-                        🔍 Cari
+                        <i class="bi bi-search"></i> Cari
                     </button>
                 </div>
             </div>
@@ -92,7 +102,6 @@
                 <tbody>
                     @forelse($assets as $asset)
                         <tr>
-                            {{-- NOMOR --}}
                             <td>
                                 {{ $assets->firstItem() + $loop->index }}
                             </td>
@@ -114,36 +123,28 @@
                                 @endif
                             </td>
 
-                            {{-- KODE ASET --}}
                             <td>
                                 <strong>{{ $asset->kode_aset }}</strong>
                             </td>
 
-                            {{-- NAMA ASET --}}
                             <td>{{ $asset->nama_aset }}</td>
 
-                            {{-- TANGGAL PEROLEHAN --}}
                             <td>
                                 {{ $asset->tanggal_pembelian
                                     ? \Carbon\Carbon::parse($asset->tanggal_pembelian)->format('d-m-Y')
                                     : '-' }}
                             </td>
 
-                            {{-- KATEGORI --}}
                             <td>{{ $asset->kategori }}</td>
 
-                            {{-- LOKASI --}}
                             <td>{{ $asset->lokasi ?? '-' }}</td>
 
-                            {{-- DIVISI --}}
                             <td>{{ $asset->divisi ?? '-' }}</td>
 
                             {{-- KONDISI --}}
                             <td>
                                 @if($asset->kondisi === 'Baik')
-                                    <span class="badge bg-success">
-                                        Baik
-                                    </span>
+                                    <span class="badge bg-success">Baik</span>
                                 @elseif($asset->kondisi === 'Rusak Ringan')
                                     <span class="badge bg-warning text-dark">
                                         Rusak Ringan
@@ -162,9 +163,7 @@
                             {{-- STATUS --}}
                             <td>
                                 @if($asset->status === 'Aktif')
-                                    <span class="badge bg-success">
-                                        Aktif
-                                    </span>
+                                    <span class="badge bg-success">Aktif</span>
                                 @else
                                     <span class="badge bg-secondary">
                                         {{ $asset->status }}
@@ -176,7 +175,6 @@
                             <td>
                                 <div class="d-flex flex-wrap gap-1">
 
-                                    {{-- DETAIL UNTUK SEMUA ROLE --}}
                                     <a
                                         href="{{ route('assets.show', $asset) }}"
                                         class="btn btn-sm btn-info text-white"
@@ -184,7 +182,6 @@
                                         Detail
                                     </a>
 
-                                    {{-- EDIT DAN HAPUS HANYA ADMIN --}}
                                     @if(strtolower(session('user_role', '')) === 'admin')
 
                                         <a
@@ -211,29 +208,39 @@
                                         </form>
 
                                     @endif
-
                                 </div>
                             </td>
                         </tr>
 
                     @empty
                         <tr>
-                            <td colspan="11" class="text-center py-5 text-muted">
+                            <td colspan="11"
+                                class="text-center py-5 text-muted">
                                 Belum ada data aset.
                             </td>
                         </tr>
                     @endforelse
-                </tbody>
 
+                </tbody>
             </table>
         </div>
     </div>
 </div>
 
-{{-- PAGINATION --}}
+{{-- PAGINATION BOOTSTRAP 5 --}}
 @if($assets->hasPages())
-    <div class="mt-4">
-        {{ $assets->links() }}
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+
+        <div class="text-muted small">
+            Menampilkan {{ $assets->firstItem() }} -
+            {{ $assets->lastItem() }}
+            dari {{ $assets->total() }} aset
+        </div>
+
+        <div class="asset-pagination">
+            {{ $assets->onEachSide(1)->links('pagination::bootstrap-5') }}
+        </div>
+
     </div>
 @endif
 
