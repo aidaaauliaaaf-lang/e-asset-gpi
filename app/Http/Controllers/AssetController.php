@@ -102,7 +102,8 @@ class AssetController extends Controller
 
             'keterangan' => 'nullable|string',
 
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            // Maksimal ukuran foto 5 MB.
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
         // QR Code mengikuti kode aset yang diinput Admin.
@@ -190,7 +191,8 @@ class AssetController extends Controller
 
             'keterangan' => 'nullable|string',
 
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            // Maksimal ukuran foto 5 MB.
+            'foto' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
         // QR Code mengikuti kode aset terbaru.

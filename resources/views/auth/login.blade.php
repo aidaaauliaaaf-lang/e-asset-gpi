@@ -430,7 +430,7 @@
             <strong>E-Asset Management System</strong>
             <span class="footer-line"></span>
             <br>
-            PT Golden Piping Indonesia &copy; {{ date('Y') }}
+            KP 041033/IA/2026/39463 SI UNPAM &copy; {{ date('Y') }}
         </div>
 
     </div>
