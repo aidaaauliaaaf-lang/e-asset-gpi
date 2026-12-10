@@ -13,6 +13,8 @@ class DatabaseSeeder extends Seeder
             ['email' => 'admin@easset.com'],
             [
                 'name' => 'admin',
+                'user' => 'admin',
+                'username' => 'admin',
                 'password' => 'admin12345',
                 'role' => 'admin',
             ]
