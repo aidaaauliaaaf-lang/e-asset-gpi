@@ -206,12 +206,6 @@ class ReportController extends Controller
 
         // Hitung total setelah filter diterapkan.
         $total = (clone $query)->count();
-<<<<<<< HEAD
-=======
-
-        // Ambil maksimal 500 data sesuai filter.
-        $rows = $query->limit(500)->get();
->>>>>>> 32c7df8 (Fix filter tanggal laporan dan tampilan PDF)
 
         // Kolom yang tidak perlu di PDF (hemat memori, qr_code sama dengan kode_aset).
         $columns = array_values(array_diff($columns, ['qr_code', 'foto']));

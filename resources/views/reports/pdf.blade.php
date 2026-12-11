@@ -47,24 +47,14 @@
 
         table {
             width: 100%;
-<<<<<<< HEAD
-            table-layout: fixed;
-=======
             border-collapse: collapse;
             table-layout: auto;
->>>>>>> 32c7df8 (Fix filter tanggal laporan dan tampilan PDF)
         }
 
         th, td {
             border: 1px solid #555;
-<<<<<<< HEAD
-            padding: 3px; font-size: 8px;
-            text-align: left;
-            vertical-align: top;
-=======
             padding: 5px 4px;
             vertical-align: middle;
->>>>>>> 32c7df8 (Fix filter tanggal laporan dan tampilan PDF)
             word-wrap: break-word;
         }
 
@@ -74,8 +64,6 @@
             font-weight: bold;
         }
 
-<<<<<<< HEAD
-=======
         td {
             font-size: 8px;
         }
@@ -91,7 +79,6 @@
             font-style: italic;
         }
 
->>>>>>> 32c7df8 (Fix filter tanggal laporan dan tampilan PDF)
         .empty {
             text-align: center;
             padding: 20px;
@@ -225,14 +212,6 @@
         <tbody>
             @forelse($rows as $index => $row)
                 <tr>
-<<<<<<< HEAD
-                    @foreach ($columns as $column)
-                        @if (!in_array($column, ['id', 'created_at', 'updated_at', 'deleted_at', 'foto']))
-                            <td>
-                                {{ \Illuminate\Support\Str::limit((string) ($row->$column ?? '-'), 60) }}
-                            </td>
-                        @endif
-=======
                     <td class="center">
                         {{ $index + 1 }}
                     </td>
@@ -256,7 +235,6 @@
                                 {{ is_scalar($value) ? $value : json_encode($value) }}
                             @endif
                         </td>
->>>>>>> 32c7df8 (Fix filter tanggal laporan dan tampilan PDF)
                     @endforeach
                 </tr>
             @empty
