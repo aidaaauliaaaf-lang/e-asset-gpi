@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
-use Barryvdh\DomPDF\Facade\Pdf;
 
 class ReportController extends Controller
 {
@@ -171,31 +170,67 @@ class ReportController extends Controller
 
         // Kolom yang tidak perlu di PDF (hemat memori, qr_code sama dengan kode_aset).
         $columns = array_values(array_diff($columns, ['qr_code', 'foto']));
-        $rows = $query->select($columns)->limit(300)->get();
+        $rows = $query->select($columns)->limit(1000)->get();
 
-        // Pembuatan PDF butuh memori besar; batas bawaan PHP (128 MB) bisa habis.
-        @ini_set('memory_limit', '512M');
-        @set_time_limit(120);
+        $pdf = new \FPDF('L', 'mm', 'A4');
+        $pdf->SetAutoPageBreak(true, 12);
+        $pdf->SetMargins(10, 10, 10);
+        $pdf->AddPage();
 
-        try {
-        $pdf = Pdf::loadView('reports.pdf', [
-            'jenis' => $jenis,
-            'report' => $report,
-            'rows' => $rows,
-            'columns' => $columns,
-            'dari' => $dari,
-            'sampai' => $sampai,
-            'total' => $total,
-        ]);
+        $txt = fn ($v) => iconv('UTF-8', 'windows-1252//TRANSLIT//IGNORE', (string) $v) ?: '';
 
-        $pdf->setPaper('a4', 'landscape');
-        $pdf->setOption(['enable_font_subsetting' => true, 'isRemoteEnabled' => false]);
+        $pdf->SetFont('Helvetica', 'B', 14);
+        $pdf->Cell(0, 7, $txt($report['title']), 0, 1, 'C');
+        $pdf->SetFont('Helvetica', '', 9);
+        $pdf->Cell(0, 5, $txt('PT Golden Piping Indonesia'), 0, 1, 'C');
+        $pdf->Cell(0, 5, $txt('Periode: ' . ($dari ? date('d-m-Y', strtotime($dari)) : 'Semua tanggal')
+            . ' sampai ' . ($sampai ? date('d-m-Y', strtotime($sampai)) : 'Sekarang')
+            . '   |   Total data: ' . $total), 0, 1, 'C');
+        $pdf->Ln(3);
 
-        return $pdf->download($report['filename']);
-        } catch (\Throwable $e) {
-            \Log::error('Gagal membuat PDF laporan: ' . $e->getMessage());
-            return back()->with('error', 'Gagal membuat PDF: ' . $e->getMessage());
+        $hidden = ['id', 'created_at', 'updated_at', 'deleted_at', 'foto', 'qr_code'];
+        $cols = array_values(array_filter($columns, fn ($c) => !in_array($c, $hidden, true)));
+        $count = max(1, count($cols));
+        $width = 277 / $count;
+        $fontSize = $count > 10 ? 6 : ($count > 7 ? 7 : 8);
+        $maxChars = max(6, (int) floor($width / ($fontSize * 0.2)));
+
+        $header = function () use ($pdf, $cols, $width, $fontSize, $txt) {
+            $pdf->SetFont('Helvetica', 'B', $fontSize);
+            $pdf->SetFillColor(233, 236, 239);
+            foreach ($cols as $c) {
+                $pdf->Cell($width, 6, $txt(\Illuminate\Support\Str::limit(ucwords(str_replace('_', ' ', $c)), 24, '')), 1, 0, 'C', true);
+            }
+            $pdf->Ln();
+            $pdf->SetFont('Helvetica', '', $fontSize);
+        };
+
+        $header();
+
+        if ($rows->isEmpty()) {
+            $pdf->Cell(277, 8, 'Tidak ada data laporan.', 1, 1, 'C');
         }
+
+        foreach ($rows as $row) {
+            if ($pdf->GetY() > 190) {
+                $pdf->AddPage();
+                $header();
+            }
+            foreach ($cols as $c) {
+                $val = \Illuminate\Support\Str::limit((string) ($row->$c ?? '-'), $maxChars, '..');
+                $pdf->Cell($width, 6, $txt($val), 1, 0, 'L');
+            }
+            $pdf->Ln();
+        }
+
+        $pdf->SetFont('Helvetica', 'I', 7);
+        $pdf->Ln(2);
+        $pdf->Cell(0, 4, $txt('Dokumen dibuat oleh Sistem Informasi E-Asset'), 0, 1, 'R');
+
+        return response($pdf->Output('S'), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="' . $report['filename'] . '"',
+        ]);
     }
 
     /**
