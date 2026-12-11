@@ -168,7 +168,14 @@ class ReportController extends Controller
         }
 
         $total = (clone $query)->count();
-        $rows = $query->limit(500)->get();
+
+        // Kolom yang tidak perlu di PDF (hemat memori, qr_code sama dengan kode_aset).
+        $columns = array_values(array_diff($columns, ['qr_code', 'foto']));
+        $rows = $query->select($columns)->limit(500)->get();
+
+        // Pembuatan PDF butuh memori besar; batas bawaan PHP (128 MB) bisa habis.
+        @ini_set('memory_limit', '512M');
+        @set_time_limit(120);
 
         $pdf = Pdf::loadView('reports.pdf', [
             'jenis' => $jenis,
