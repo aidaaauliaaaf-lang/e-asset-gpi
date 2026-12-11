@@ -18,20 +18,63 @@ class ReportController extends Controller
             'aset' => [
                 'title' => 'Laporan Data Aset',
                 'table' => 'assets',
+                'date_column' => 'tanggal_pembelian',
                 'filename' => 'laporan-data-aset.pdf',
             ],
 
             'mutasi' => [
                 'title' => 'Laporan Mutasi Aset',
                 'table' => 'asset_mutations',
+                'date_column' => 'created_at',
                 'filename' => 'laporan-mutasi-aset.pdf',
             ],
 
             'pemeliharaan' => [
                 'title' => 'Laporan Maintenance Aset',
                 'table' => 'maintenances',
+                'date_column' => 'created_at',
                 'filename' => 'laporan-maintenance-aset.pdf',
             ],
+        ];
+    }
+
+    /**
+     * Membuat query laporan beserta filter tanggal.
+     */
+    private function buildReportQuery(
+        string $table,
+        string $dateColumn,
+        ?string $dari,
+        ?string $sampai
+    ) {
+        if (!Schema::hasTable($table)) {
+            abort(404, "Tabel {$table} tidak ditemukan.");
+        }
+
+        $columns = Schema::getColumnListing($table);
+
+        $query = DB::table($table);
+
+        if (in_array($dateColumn, $columns, true)) {
+            if ($dari) {
+                $query->whereDate($dateColumn, '>=', $dari);
+            }
+
+            if ($sampai) {
+                $query->whereDate($dateColumn, '<=', $sampai);
+            }
+
+            $query->orderByDesc($dateColumn);
+        } elseif ($dari || $sampai) {
+            abort(
+                422,
+                "Kolom tanggal {$dateColumn} tidak tersedia pada tabel {$table}."
+            );
+        }
+
+        return [
+            'query' => $query,
+            'columns' => $columns,
         ];
     }
 
@@ -59,41 +102,46 @@ class ReportController extends Controller
 
         $reports = $this->reportTypes();
         $report = $reports[$jenis];
-        $table = $report['table'];
 
         $rows = collect();
         $columns = [];
         $total = 0;
         $warning = null;
 
+        $table = $report['table'];
+        $dateColumn = $report['date_column'];
+
         if (!Schema::hasTable($table)) {
             $warning = "Tabel {$table} belum ditemukan di database.";
         } else {
             $columns = Schema::getColumnListing($table);
-            $query = DB::table($table);
 
-            if (in_array('created_at', $columns, true)) {
+            if (!in_array($dateColumn, $columns, true)) {
+                if ($dari || $sampai) {
+                    $warning = "Kolom tanggal {$dateColumn} tidak ditemukan.";
+                }
+
+                $query = DB::table($table);
+            } else {
+                $query = DB::table($table);
+
                 if ($dari) {
-                    $query->whereDate('created_at', '>=', $dari);
+                    $query->whereDate($dateColumn, '>=', $dari);
                 }
 
                 if ($sampai) {
-                    $query->whereDate('created_at', '<=', $sampai);
+                    $query->whereDate($dateColumn, '<=', $sampai);
                 }
-            } elseif ($dari || $sampai) {
-                $warning = 'Filter tanggal tidak tersedia karena tabel ini tidak memiliki kolom created_at.';
+
+                $query->orderByDesc($dateColumn);
             }
 
             $total = (clone $query)->count();
 
-            if (in_array('created_at', $columns, true)) {
-                $query->orderByDesc('created_at');
-            }
-
             $rows = $query->limit(500)->get();
         }
 
-        // Statistik seluruh laporan.
+        // Statistik keseluruhan tanpa filter.
         $statistics = [
             'aset' => Schema::hasTable('assets')
                 ? DB::table('assets')->count()
@@ -122,7 +170,7 @@ class ReportController extends Controller
     }
 
     /**
-     * Download PDF sesuai jenis laporan.
+     * Download PDF sesuai jenis laporan dan filter tanggal.
      */
     public function downloadPdf(Request $request, string $jenis)
     {
@@ -142,31 +190,28 @@ class ReportController extends Controller
         }
 
         $report = $reports[$jenis];
-        $table = $report['table'];
-
-        if (!Schema::hasTable($table)) {
-            abort(404, "Tabel {$table} tidak ditemukan.");
-        }
 
         $dari = $validated['dari'] ?? null;
         $sampai = $validated['sampai'] ?? null;
 
-        $columns = Schema::getColumnListing($table);
-        $query = DB::table($table);
+        $result = $this->buildReportQuery(
+            $report['table'],
+            $report['date_column'],
+            $dari,
+            $sampai
+        );
 
-        if (in_array('created_at', $columns, true)) {
-            if ($dari) {
-                $query->whereDate('created_at', '>=', $dari);
-            }
+        $query = $result['query'];
+        $columns = $result['columns'];
 
-            if ($sampai) {
-                $query->whereDate('created_at', '<=', $sampai);
-            }
-
-            $query->orderByDesc('created_at');
-        }
-
+        // Hitung total setelah filter diterapkan.
         $total = (clone $query)->count();
+<<<<<<< HEAD
+=======
+
+        // Ambil maksimal 500 data sesuai filter.
+        $rows = $query->limit(500)->get();
+>>>>>>> 32c7df8 (Fix filter tanggal laporan dan tampilan PDF)
 
         // Kolom yang tidak perlu di PDF (hemat memori, qr_code sama dengan kode_aset).
         $columns = array_values(array_diff($columns, ['qr_code', 'foto']));
