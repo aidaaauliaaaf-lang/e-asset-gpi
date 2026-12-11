@@ -41,12 +41,12 @@
 
         table {
             width: 100%;
-            border-collapse: collapse;
+            table-layout: fixed;
         }
 
         th, td {
             border: 1px solid #555;
-            padding: 6px;
+            padding: 3px; font-size: 8px;
             text-align: left;
             vertical-align: top;
             word-wrap: break-word;
@@ -56,10 +56,6 @@
             background-color: #e9ecef;
             text-align: center;
             font-weight: bold;
-        }
-
-        tr:nth-child(even) {
-            background-color: #f8f9fa;
         }
 
         .empty {
@@ -116,7 +112,7 @@
                     @foreach ($columns as $column)
                         @if (!in_array($column, ['id', 'created_at', 'updated_at', 'deleted_at', 'foto']))
                             <td>
-                                {{ $row->$column ?? '-' }}
+                                {{ \Illuminate\Support\Str::limit((string) ($row->$column ?? '-'), 60) }}
                             </td>
                         @endif
                     @endforeach

@@ -171,12 +171,13 @@ class ReportController extends Controller
 
         // Kolom yang tidak perlu di PDF (hemat memori, qr_code sama dengan kode_aset).
         $columns = array_values(array_diff($columns, ['qr_code', 'foto']));
-        $rows = $query->select($columns)->limit(500)->get();
+        $rows = $query->select($columns)->limit(300)->get();
 
         // Pembuatan PDF butuh memori besar; batas bawaan PHP (128 MB) bisa habis.
         @ini_set('memory_limit', '512M');
         @set_time_limit(120);
 
+        try {
         $pdf = Pdf::loadView('reports.pdf', [
             'jenis' => $jenis,
             'report' => $report,
@@ -188,8 +189,13 @@ class ReportController extends Controller
         ]);
 
         $pdf->setPaper('a4', 'landscape');
+        $pdf->setOption(['enable_font_subsetting' => true, 'isRemoteEnabled' => false]);
 
         return $pdf->download($report['filename']);
+        } catch (\Throwable $e) {
+            \Log::error('Gagal membuat PDF laporan: ' . $e->getMessage());
+            return back()->with('error', 'Gagal membuat PDF: ' . $e->getMessage());
+        }
     }
 
     /**
